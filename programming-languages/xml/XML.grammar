@@ -90,3 +90,10 @@ FormatType: EBNF
 <pubid-char-p> ::= /[ -#%-!(-.0-;=-~]/
 <eq> ::= <s>? "=" <s>?
 <s> ::= /[ \t\r\n]+/
+
+/* Labyrinth target tokens (Minotaur-Grammars#184): whole open/close tags as
+   single tokens so SAST patterns like <password>$SECRET</password> can bind
+   element content (Minotaur#278 xml item). The split "<" <name> ... ">"
+   readings remain available; the exploratory parser keeps all tilings. */
+<lx_open_tag> ::= /<[A-Za-z_][A-Za-z0-9._:-]*>/
+<lx_close_tag> ::= /<\/[A-Za-z_][A-Za-z0-9._:-]*\s*>/
