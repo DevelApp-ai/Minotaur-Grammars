@@ -59,7 +59,10 @@ FormatType: EBNF
 <content> ::= (<element> | <char-data> | <reference> | <cd-sect> | <comment> | <pi>)*
 
 <cd-sect> ::= "<![CDATA[" <cdata-content> "]]>"
-<cdata-content> ::= /([^\]]|\][^\]]|\]\][^>])*/
+/* The first character may not be '<' so whole tags lex as
+   lx_open_tag/lx_close_tag tokens (Minotaur-Grammars#184, Minotaur#278 xml);
+   CDATA bodies containing '<' after the first char still match. */
+<cdata-content> ::= /([^\]<]([^\]]|\][^\]]|\]\][^>])*)?/
 <char-data> ::= /[^<&]+/
 <reference> ::= <entity-ref> | <char-ref>
 <entity-ref> ::= "&" <name> ";"
