@@ -98,5 +98,5 @@ FormatType: EBNF
    single tokens so SAST patterns like <password>$SECRET</password> can bind
    element content (Minotaur#278 xml item). The split "<" <name> ... ">"
    readings remain available; the exploratory parser keeps all tilings. */
-<lx_open_tag> ::= /<[A-Za-z_][A-Za-z0-9._:-]*>/
-<lx_close_tag> ::= /<\/[A-Za-z_][A-Za-z0-9._:-]*\s*>/
+<lx_open_tag(priority:100)> ::= /<[A-Za-z_][A-Za-z0-9._:-]*>/
+<lx_close_tag(priority:100)> ::= /<\/[A-Za-z_][A-Za-z0-9._:-]*\s*>/
