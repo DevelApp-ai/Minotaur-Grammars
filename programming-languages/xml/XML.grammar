@@ -70,10 +70,10 @@ FormatType: EBNF
 <pe-reference> ::= "%" <name> ";"
 
 <comment> ::= "<!--" <comment-content> "-->"
-<comment-content> ::= /([^-]|-[^-]|--[^>])*/
+<comment-content> ::= /([^-<]|-[^-]|--[^>])*/
 <pi> ::= "<?" <pitarget> (<s> <pi-content>)? "?>"
 <pitarget> ::= <name>
-<pi-content> ::= /[^?]*/
+<pi-content> ::= /([^?<][^?]*)?/
 
 <misc> ::= <comment> | <pi> | <s>
 
@@ -83,10 +83,10 @@ FormatType: EBNF
 <nmtoken> ::= <name-char>+
 <entity-value> ::= '"' <entity-value-content> '"' ;
 <entity-value> ::= "'" <entity-value-content> "'" ;
-<entity-value-content> ::= /[^%&'"]*/
+<entity-value-content> ::= /([^%&'"<][^%&'"]*)?/
 <system-literal> ::= '"' <system-literal-content> '"' ;
 <system-literal> ::= "'" <system-literal-content> "'" ;
-<system-literal-content> ::= /[^"]*/
+<system-literal-content> ::= /([^"<][^"]*)?/
 <pubid-literal> ::= '"' <pubid-char>* '"' ;
 <pubid-literal> ::= "'" <pubid-char-p>* "'" ;
 <pubid-char> ::= /[ -#%-;-~]/
