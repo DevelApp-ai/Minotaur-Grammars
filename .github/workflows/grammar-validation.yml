@@ -133,6 +133,14 @@ jobs:
           --configuration Release
           --logger trx --results-directory ./TestResults
 
+      - name: Annotate test failures (readable without log access)
+        if: failure()
+        run: |
+          if ls TestResults/*.trx >/dev/null 2>&1; then
+            trx=$(ls TestResults/*.trx | head -1)
+            grep -o 'testName="[^"]*"' "$trx" | head -50 | sed 's/testName=/::error title=trx-test::/'
+          fi
+
       - name: Upload test results
         uses: actions/upload-artifact@v6
         if: always()
