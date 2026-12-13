@@ -59,10 +59,17 @@ FormatType: EBNF
 <content> ::= (<element> | <char-data> | <reference> | <cd-sect> | <comment> | <pi>)*
 
 <cd-sect> ::= "<![CDATA[" <cdata-content> "]]>"
-/* The first character may not be '<' so whole tags lex as
-   lx_open_tag/lx_close_tag tokens (Minotaur-Grammars#184, Minotaur#278 xml);
-   CDATA bodies containing '<' after the first char still match. */
-<cdata-content> ::= /([^\]<]([^\]]|\][^\]]|\]\][^>])*)?/
+/* Whole CDATA sections lex as ONE prioritized token (Minotaur#278 xml): the
+   exploratory lexer is context-free, so a standalone content rule matched
+   from ANY text position and, reaching past '<', won the longest-match
+   tiling over real element content (swallowing "hunter2</password>..." and
+   breaking Labyrinth xml element patterns and materialization). The
+   whole-section token keeps CDATA bodies able to contain '<' (conformance:
+   <![CDATA[ raw <x> & ]]>) while it can only ever start at "<![CDATA[";
+   the split reading stays available through cdata-content, which now also
+   cannot cross '<'. */
+<lx_cdata(priority:100)> ::= /<!\[CDATA\[([^\]<]([^\]]|\][^\]]|\]\][^>])*)?\]\]>/
+<cdata-content> ::= /([^\]<]([^\]<]|\][^\]<]|\]\][^><])*)?/
 <char-data> ::= /[^<&]+/
 <reference> ::= <entity-ref> | <char-ref>
 <entity-ref> ::= "&" <name> ";"
@@ -70,10 +77,12 @@ FormatType: EBNF
 <pe-reference> ::= "%" <name> ";"
 
 <comment> ::= "<!--" <comment-content> "-->"
-<comment-content> ::= /([^-<]|-[^-]|--[^>])*/
+<comment-content> ::= /([^-<]|-[^-<]|--[^><])*/
 <pi> ::= "<?" <pitarget> (<s> <pi-content>)? "?>"
 <pitarget> ::= <name>
-<pi-content> ::= /([^?<][^?]*)?/
+/* Content rules cannot cross '<': they would win the longest-match
+   tiling from any text position and swallow tags (Minotaur#278 xml). */
+<pi-content> ::= /([^?<][^?<]*)?/
 
 <misc> ::= <comment> | <pi> | <s>
 
@@ -83,10 +92,10 @@ FormatType: EBNF
 <nmtoken> ::= <name-char>+
 <entity-value> ::= '"' <entity-value-content> '"' ;
 <entity-value> ::= "'" <entity-value-content> "'" ;
-<entity-value-content> ::= /([^%&'"<][^%&'"]*)?/
+<entity-value-content> ::= /([^%&'"<][^%&'"<]*)?/
 <system-literal> ::= '"' <system-literal-content> '"' ;
 <system-literal> ::= "'" <system-literal-content> "'" ;
-<system-literal-content> ::= /([^"<][^"]*)?/
+<system-literal-content> ::= /([^"<][^"<]*)?/
 <pubid-literal> ::= '"' <pubid-char>* '"' ;
 <pubid-literal> ::= "'" <pubid-char-p>* "'" ;
 <pubid-char> ::= /[ -#%-;-~]/
