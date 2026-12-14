@@ -1,0 +1,20 @@
+Set(counter, counter + 1)
+Navigate(HomeScreen, ScreenTransition.Fade)
+If(IsBlank(txtName.Text), Notify("Name is required", NotificationType.Error), SubmitForm(frmMain))
+Filter(Products, Category = "Tools" && Price < 100)
+Collect(colItems, Filter(Products, InStock = true))
+Patch(Accounts, LookUp(Accounts, ID = varAccountId), { Name: txtName.Text, Revenue: Value(txtRevenue.Text) })
+RemoveIf(colTemp, Status = "Closed"); Clear(colTemp)
+ForAll(colItems, Patch(colItems, ThisRecord, { Seen: true }))
+Text(Now(), "yyyy-mm-dd") & " | " & User().FullName
+{ Name: "lit", Count: CountRows(colItems), Nested: { Flag: true, Tags: ["a", "b"] } }
+[1, 2, 3]
+Color.Red
+RGBA(255, 0, 0, 0.5)
+x in [1, 2, 3]
+y exactin colNames
+a && !b || c <> d
+'Quoted Ident'.Value
+ThisItem.'Order Id'
+"He said ""hi"""
+f(x).y(1, 2).z

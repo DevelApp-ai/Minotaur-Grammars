@@ -1,0 +1,28 @@
+# Conformance cases for PowerFx.grammar - engine-verified lexing pin (Power Fx canvas formula surface).
+# Run by the ENFAStepLexer-StepParser integration suite in GreedyLongestMatch
+# mode (engine issues #129/#133); the grammar-validation workflow runs this too.
+grammar: PowerFx.grammar
+
+lex: Set(counter, counter + 1)
+lex: Navigate(HomeScreen, ScreenTransition.Fade)
+lex: If(IsBlank(txtName.Text), Notify("Name required", NotificationType.Error), SubmitForm(frmMain))
+lex: Filter(Products, Category = "Tools" && Price < 100)
+lex: Patch(Accounts, LookUp(Accounts, ID = varId), { Name: txtName.Text, Balance: Value(txtBalance.Text) })
+lex: Collect(colItems, [ { Id: 1, Name: "a" }, { Id: 2, Name: "b" } ]); RemoveIf(colItems, Status = "Closed"); Clear(colItems)
+lex: x = 1; y = x ^ 2 + -z * 3 & "s"; z
+lex: a in [1, 2, 3] ; b exactin colNames ; c <> d ; e <= f ; g >= h ; !i || j && k
+lex: ThisItem.'Order Id' = Color.Red ; ThisRecord.Name
+lex: "string with ""escaped quote"" inside"
+lex: 'quoted ident' ; 'it''s'
+lex: 42 ; 3.14 ; 1e-3 ; 2.5E+2
+lex: { A: 1, B: { C: [1, 2] }, 'Spaced Name': true }
+lex: f(x).y(1, 2).z
+lex: ;
+
+# Inputs that must be rejected by the token rules (LX1001).
+fail: €
+fail: "
+fail: '
+
+# Whole example corpus as a lex case (raw content).
+lexfile: Examples.txt

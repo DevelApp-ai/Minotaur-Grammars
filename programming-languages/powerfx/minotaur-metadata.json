@@ -1,0 +1,26 @@
+{
+  "Id": "develapp.powerfx",
+  "Name": "PowerFx",
+  "Vendor": "DevelApp",
+  "DisplayName": "Power Fx (Power Platform canvas formulas)",
+  "Version": "2.0.0",
+  "MinotaurVersion": "*",
+  "Description": "Power Fx grammar for the Minotaur parser platform: canvas-app behavior chains (';' separated), precedence-layered operators (||, &&, comparison incl. in/exactin, & concat, + -, * /, ^, unary -/!), postfix calls and dotted member access, record literals {..}, table literals [..], string literals with \"\" escape, quoted identifiers, and greedy dotted qualified names. Full lexing surface engine-verified via Conformance.txt.",
+  "License": "MIT",
+  "Tags": [
+    "programming-languages"
+  ],
+  "MainFile": "PowerFx.grammar",
+  "LabyrinthExtension": true,
+  "Dependencies": [],
+  "Documentation": "https://github.com/DevelApp-ai/Minotaur-Grammars",
+  "Repository": "https://github.com/DevelApp-ai/Minotaur-Grammars",
+  "Author": {
+    "Username": "larsbuch",
+    "FirstName": "Lars",
+    "LastName": "Buch-Jepsen"
+  },
+  "PricingModel": "free",
+  "EngineVerified": true,
+  "EngineVerifiedBy": "grammar-validation.yml (ENFAStepLexer-StepParser integration suite, GreedyLongestMatch) + Conformance.txt lex pins"
+}

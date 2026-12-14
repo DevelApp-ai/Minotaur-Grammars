@@ -53,6 +53,7 @@ productions for X's defining features.
 | Lua | `Lua` | Lua 5.4 | `goto`/labels (5.2), integer div + bitwise (5.3), `<close>` attributes (5.4); full lexing surface engine-verified (long strings/comments, hex floats, `//`, varargs; Conformance.txt + Examples.txt) |
 | Perl | `Perl` | Perl 5.36+ | subroutine signatures; full lexing surface engine-verified (q//m//s///, sigil vars, Conformance.txt + Examples.txt) |
 | PHP | `PHP` | PHP 8.2 (subset) | `readonly` class (8.2), enums (8.1), `match` (8.0) |
+| Power Fx | `PowerFx` | Power Fx canvas formulas (service language, no numbered versions; GA 2021+) | named; ';' behavior chains, in/exactin, record/table literals, ""-escaped strings, quoted identifiers; full lexing surface engine-verified (Conformance.txt + Examples.txt) |
 | Python | `Python311` | Python 3.11 | named; match, `except*`, `type` statement; full lexing surface engine-verified (prefixed/triple strings, all number forms, Conformance.txt + Examples.txt) |
 | R | `RLang` | R 4.1+ | native pipe `\|>` (4.1), raw strings (4.0); full lexing surface engine-verified (%op%, slots, hex floats, Conformance.txt + Examples.txt) |
 | Ruby | `Ruby` | Ruby 2.3+ | safe navigation `&.` (2.3), `refine` (2.0); full lexing surface engine-verified (symbols, %sigils, ivars/gvars, Conformance.txt + Examples.txt) |
