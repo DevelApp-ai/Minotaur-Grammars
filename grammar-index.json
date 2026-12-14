@@ -21,6 +21,7 @@
     "JSON.grammar": "programming-languages/json/JSON.grammar",
     "JSONSchema.grammar": "programming-languages/jsonschema/JSONSchema.grammar",
     "PL1.grammar": "programming-languages/pl1/PL1.grammar",
+    "PowerFx.grammar": "programming-languages/powerfx/PowerFx.grammar",
     "PowerShell.grammar": "programming-languages/powershell/PowerShell.grammar",
     "Python311.grammar": "programming-languages/python311/Python311.grammar",
     "Rust2021.grammar": "programming-languages/rust2021/Rust2021.grammar",
