@@ -12,7 +12,9 @@ name: Grammar Validation
 # recorded baseline (.grammar-parse-baseline.txt). The baseline can be
 # regenerated with a workflow_dispatch run in 'record' mode.
 #
-# This is the primary grammar-correctness gate (see issue #7); OPA policies
+# This is the primary grammar-correctness gate (see issue #7); the all_ok job
+# at the bottom is the single required merge-gate check (DevelApp-Repo-Global #100).
+# OPA policies
 # (issue #5) only cover license/metadata concerns once those exist.
 
 on:
@@ -195,3 +197,29 @@ jobs:
             printf '%s' "$missing" >&2
             exit 1
           fi
+
+  # Merge gate (DevelApp-Repo-Global decision #100): the single required
+  # status check named exactly "all_ok". It fails if any needed job failed,
+  # was cancelled, timed out, or requires action; skipped jobs count as OK
+  # so the gate always reports on every pull_request (and on main pushes).
+  # The stitch-grammars workflow is path-filtered (.grammar-parts/**) and
+  # intentionally outside this gate (mechanical bot commit).
+  all_ok:
+    name: all_ok
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs: [validate-grammars, sanity-check]
+    permissions:
+      contents: read
+    steps:
+      - name: All required jobs green?
+        run: |
+          set -euo pipefail
+          results='${{ toJSON(needs.*.result) }}'
+          echo "needs results: $results"
+          if echo "$results" | grep -qE '"(failure|cancelled|timed_out|action_required)"'; then
+            echo "::error::One or more required CI jobs did not succeed - merge blocked (all_ok)."
+            exit 1
+          fi
+          echo "all_ok: all required jobs succeeded or were skipped."
