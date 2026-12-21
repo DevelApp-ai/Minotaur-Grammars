@@ -1,0 +1,15 @@
+name: zz-verify-pr
+on:
+  pull_request:
+permissions:
+  issues: write
+jobs:
+  marker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: marker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/issues" \
+            -d "{\"title\":\"pr marker ${GITHUB_RUN_ID}\",\"body\":\"pull_request-triggered workflow ran in Minotaur-Grammars\"}"
