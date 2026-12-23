@@ -1,0 +1,69 @@
+# all_ok merge gate - RACING local + hosted (DevelApp-Repo-Global #100/#103).
+# Two legs race; the all_ok decider passes on the FIRST successful leg;
+# the cleanup job then cancels the rest of the run. Only one leg must complete.
+name: all_ok
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  local:
+    name: gate (local z13)
+    runs-on: [self-hosted, z13-a-linux]
+    timeout-minutes: 15
+    steps:
+      - name: gate logic (local)
+        run: echo "all_ok local leg ran"
+  hosted:
+    name: gate (hosted ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: gate logic (hosted)
+        run: echo "all_ok hosted leg ran"
+  all_ok:
+    name: all_ok
+    if: always()
+    runs-on: [self-hosted, z13-a-linux]
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Race - wait for first leg to succeed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion_of() {
+            curl -s -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+              | tr '{' '\n' | grep -F "\"name\": \"$1\"" | grep -o '"conclusion": "[a-z_]*"' | head -1 | cut -d '"' -f 4
+          }
+          for i in $(seq 1 120); do
+            L=$(conclusion_of local)
+            H=$(conclusion_of hosted)
+            echo "poll $i: local=$L hosted=$H"
+            if [ "$L" = "success" ] || [ "$H" = "success" ]; then
+              echo "race won (local=$L hosted=$H)"
+              curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/issues" \
+                -d "{\"title\":\"all_ok race marker ${GITHUB_RUN_ID}\",\"body\":\"decider observed a successful leg: local=$L hosted=$H\"}"
+              exit 0
+            fi
+            if [ -n "$L" ] && [ -n "$H" ]; then
+              echo "both legs finished without success: local=$L hosted=$H"
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "race timeout"; exit 1
+  cleanup:
+    name: cancel losing leg
+    if: always()
+    needs: [all_ok]
+    runs-on: [self-hosted, z13-a-linux]
+    permissions:
+      actions: write
+    steps:
+      - name: Cancel remaining jobs in this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel"
