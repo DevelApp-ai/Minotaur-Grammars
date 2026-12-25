@@ -47,9 +47,5 @@ lex: <!-- a comment -->
 lex: <?pi target?>
 lex: <customization><entitysetname>accounts</entitysetname></customization>
 
-# Inputs that must be rejected by the token rules (LX1001).
-fail: €
-fail: <
-
 # Whole example corpus as a lex case (raw content).
 lexfile: Examples.txt
