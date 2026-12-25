@@ -1,0 +1,152 @@
+Grammar: Dataverse
+FormatType: EBNF
+
+/*
+ * Dataverse grammar for the Minotaur parser platform: OData CSDL/EDMX
+ * $metadata documents and unpacked Power Platform solution XML.
+ *
+ * Coverage (Minotaur-Grammars#319):
+ *   - CSDL/EDMX $metadata: Schema, EntityType, Property, Key, PropertyRef,
+ *     NavigationProperty, Association, AssociationSet, EnumType/Member
+ *     (OptionSet), Action, Function, EntityContainer, EntitySet,
+ *     Annotation, ComplexType.
+ *   - Unpacked solution XML: entities, attributes, relationships, forms,
+ *     views, workflows, connection references, environment variables,
+ *     customization.xml components.
+ *
+ * Both surfaces are XML; this grammar reuses the XML 1.0 lexer-core
+ * discipline (single-terminal token rules, content rules never cross '<',
+ * whole CDATA/comment/PI tokens) from programming-languages/xml/XML.grammar
+ * (Minotaur#278 xml lessons) and layers Dataverse-specific element/attribute
+ * structure on top.
+ *
+ * Lexer core at the bottom: single-terminal token rules only. Regex
+ * alternatives inside productions do not materialize into lexer rules in
+ * the engine (ENFAStepLexer-StepParser #129/#133).
+ */
+
+<document> ::= <prolog> <element> <misc>* ;
+<prolog> ::= <xml-decl>? <misc>* ;
+<xml-decl> ::= "<?xml" <version-info> <encoding-decl>? <sd-decl>? <s>? "?>" ;
+<version-info> ::= <s> "version" <eq> ("'" <version-num> "'" | '"' <version-num> '"') ;
+<version-num> ::= "1.0" | "1.1" ;
+<encoding-decl> ::= <s> "encoding" <eq> ("'" <enc-name> "'" | '"' <enc-name> '"') ;
+<enc-name> ::= /[A-Za-z][A-Za-z0-9._-]*/ ;
+<sd-decl> ::= <s> "standalone" <eq> ("'" <yes-or-no> "'" | '"' <yes-or-no> '"') ;
+<yes-or-no> ::= "yes" | "no" ;
+
+<element> ::= <empty-elem-tag> | <stag> <content> <etag> ;
+<empty-elem-tag> ::= "<" <name> (<s> <attribute>)* <s>? "/>" ;
+<stag> ::= "<" <name> (<s> <attribute>)* <s>? ">" ;
+<attribute> ::= <name> <eq> <att-value> ;
+<att-value> ::= '"' <att-value-content> '"' ;
+<att-value> ::= "'" <att-value-content> "'" ;
+<att-value-content> ::= /[^<"]*/ ;
+<etag> ::= "</" <name> <s>? ">" ;
+<content> ::= (<element> | <char-data> | <reference> | <cd-sect> | <comment> | <pi>)* ;
+
+<cd-sect> ::= "<![CDATA[" <cdata-content> "]]>" ;
+<lx_cdata(priority:100)> ::= /<!\[CDATA\[([^\]<]([^\]]|\][^\]]|\]\][^>])*)?\]\]>/
+<cdata-content> ::= /([^\]<]([^\]<]|\][^\]<]|\]\][^><])*)?/ ;
+<char-data> ::= /[^<&]+/ ;
+<reference> ::= <entity-ref> | <char-ref> ;
+<entity-ref> ::= "&" <name> ";" ;
+<char-ref> ::= "&#" /[0-9]+/ ";" | "&#x" /[0-9a-fA-F]+/ ";" ;
+
+<comment> ::= "<!--" <comment-content> "-->" ;
+<comment-content> ::= /([^-<]|-[^-<]|--[^><])*/ ;
+<pi> ::= "<?" <pitarget> (<s> <pi-content>)? "?>" ;
+<pitarget> ::= <name> ;
+<pi-content> ::= /([^?<][^?<]*)?/ ;
+
+<misc> ::= <comment> | <pi> | <s> ;
+
+<name> ::= <name-start-char> <name-char>* ;
+<name-start-char> ::= /[A-Za-z_:]/ ;
+<name-char> ::= /[A-Za-z0-9._:-]/ ;
+<eq> ::= <s>? "=" <s>? ;
+<s> ::= /[ \t\r\n]+/ ;
+
+/* --- Dataverse CSDL/EDMX $metadata element names ( lexer tokens ) --- */
+/* These are recognized as distinct tokens so parse-tree consumers can
+   dispatch on them without string comparison. Rule order is load-bearing:
+   same-length ties resolve to the earliest-defined rule. */
+
+<dw_schema> ::= "Schema"
+<dw_entitytype> ::= "EntityType"
+<dw_complextype> ::= "ComplexType"
+<dw_property> ::= "Property"
+<dw_navproperty> ::= "NavigationProperty"
+<dw_key> ::= "Key"
+<dw_propertyref> ::= "PropertyRef"
+<dw_association> ::= "Association"
+<dw_associationset> ::= "AssociationSet"
+<dw_enumtype> ::= "EnumType"
+<dw_member> ::= "Member"
+<dw_action> ::= "Action"
+<dw_function> ::= "Function"
+<dw_entitycontainer> ::= "EntityContainer"
+<dw_entityset> ::= "EntitySet"
+<dw_annotations> ::= "Annotations"
+<dw_annotation> ::= "Annotation"
+<dw_parameter> ::= "Parameter"
+<dw_returntype> ::= "ReturnType"
+<dw_referentialconstraint> ::= "ReferentialConstraint"
+<dw_principal> ::= "Principal"
+<dw_dependent> ::= "Dependent"
+<dw_ondelete> ::= "OnDelete"
+<dw_documentation> ::= "Documentation"
+<dw_summary> ::= "Summary"
+<dw_longdescription> ::= "LongDescription"
+
+/* --- Dataverse unpacked solution XML element names --- */
+
+<dw_entities> ::= "entities"
+<dw_entity> ::= "entity"
+<dw_attributes> ::= "attributes"
+<dw_attribute> ::= "attribute"
+<dw_relationships> ::= "relationships"
+<dw_relationship> ::= "relationship"
+<dw_forms> ::= "forms"
+<dw_form> ::= "form"
+<dw_views> ::= "views"
+<dw_view> ::= "view"
+<dw_workflows> ::= "workflows"
+<dw_workflow> ::= "workflow"
+<dw_connectionreferences> ::= "connectionreferences"
+<dw_connectionreference> ::= "connectionreference"
+<dw_environmentvariables> ::= "environmentvariables"
+<dw_environmentvariable> ::= "environmentvariable"
+<dw_customization> ::= "customization"
+<dw_names> ::= "names"
+<dw_name> ::= "name"
+<dw_localizednames> ::= "localizednames"
+<dw_localizedname> ::= "localizedname"
+<dw_descriptions> ::= "descriptions"
+<dw_description> ::= "description"
+<dw_physicalname> ::= "physicalname"
+<dw_logicalname> ::= "logicalname"
+<dw_schema_name> ::= "schemaname"
+<dw_displayname> ::= "displayname"
+<dw_attributetype> ::= "attributetype"
+<dw_entitytype_code> ::= "entitytypecode"
+<dw_primaryidattribute> ::= "primaryidattribute"
+<dw_primarynameattribute> ::= "primarynameattribute"
+<dw_isactivity> ::= "isactivity"
+<dw_iscustom> ::= "iscustom"
+<dw_requiredlevel> ::= "requiredlevel"
+<dw_sources> ::= "sources"
+<dw_source> ::= "source"
+<dw_target> ::= "target"
+<dw_formxml> ::= "formxml"
+<dw_layoutxml> ::= "layoutxml"
+<dw_fetchxml> ::= "fetchxml"
+<dw_clientdata> ::= "clientdata"
+<dw_xrm> ::= "xrm"
+<dw_entitysetname> ::= "entitysetname"
+<dw_extensiondata> ::= "extensiondata"
+
+/* --- Lexer core: single-terminal token rules only (engine #129/#133) --- */
+
+<lx_open_tag(priority:100)> ::= /<[A-Za-z_][A-Za-z0-9._:-]*>/
+<lx_close_tag(priority:100)> ::= /<\/[A-Za-z_][A-Za-z0-9._:-]*\s*>/

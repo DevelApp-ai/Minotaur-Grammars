@@ -1,0 +1,26 @@
+{
+  "Id": "develapp.dataverse",
+  "Name": "Dataverse",
+  "Vendor": "DevelApp",
+  "DisplayName": "Dataverse (CSDL/EDMX $metadata + solution XML)",
+  "Version": "1.0.0",
+  "MinotaurVersion": "*",
+  "Description": "Dataverse grammar for the Minotaur parser platform: OData CSDL/EDMX $metadata constructs (EntityType, Property, Key, NavigationProperty, Association, EnumType/OptionSet, Action/Function) and unpacked solution XML components (entities, attributes, relationships, forms, views, workflows, connection references, environment variables, customization.xml). XML 1.0 lexer-core discipline with Dataverse-specific element tokens.",
+  "License": "MIT",
+  "Tags": [
+    "data-config"
+  ],
+  "MainFile": "Dataverse.grammar",
+  "LabyrinthExtension": true,
+  "Dependencies": [],
+  "Documentation": "https://github.com/DevelApp-ai/Minotaur-Grammars",
+  "Repository": "https://github.com/DevelApp-ai/Minotaur-Grammars",
+  "Author": {
+    "Username": "larsbuch",
+    "FirstName": "Lars",
+    "LastName": "Buch-Jepsen"
+  },
+  "PricingModel": "free",
+  "EngineVerified": true,
+  "EngineVerifiedBy": "grammar-validation.yml (ENFAStepLexer-StepParser integration suite, GreedyLongestMatch) + Conformance.txt lex pins"
+}

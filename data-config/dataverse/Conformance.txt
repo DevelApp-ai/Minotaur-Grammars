@@ -1,0 +1,51 @@
+# Conformance cases for Dataverse.grammar - engine-verified lexing pin.
+# Covers OData CSDL/EDMX $metadata and unpacked solution XML surfaces.
+# Run by the ENFAStepLexer-StepParser integration suite in GreedyLongestMatch
+# mode (engine issues #129/#133); the grammar-validation workflow runs this too.
+grammar: Dataverse.grammar
+
+lex: <?xml version="1.0" encoding="utf-8"?>
+lex: <Schema Namespace="Microsoft.Dynamics.CRM" xmlns="http://docs.oasis-open.org/odata/ns/edmx">
+lex: <EntityType Name="account" BaseType="mscrm:accountbase">
+lex: <Key><PropertyRef Name="accountid"/></Key>
+lex: <Property Name="name" Type="Edm.String" MaxLength="160" Unicode="true"/>
+lex: <Property Name="revenue" Type="Edm.Decimal" Precision="38" Scale="2"/>
+lex: <NavigationProperty Name="primarycontactid" Type="mscrm.contact" Partner="contact_customer_accounts"/>
+lex: <Annotation Term="Org.OData.Core.V1.Description" String="Account entity"/>
+lex: </EntityType>
+lex: <EntityContainer Name="DefaultContainer">
+lex: <EntitySet Name="accounts" EntityType="mscrm.account"/>
+lex: </EntityContainer>
+lex: <Action Name="WinOpportunity" IsBound="true">
+lex: <Parameter Name="bindingParameter" Type="mscrm.opportunity"/>
+lex: <Parameter Name="Status" Type="Edm.Int32"/>
+lex: </Action>
+lex: <Function Name="GetRevenue" IsBound="true">
+lex: <ReturnType Type="Edm.Decimal"/>
+lex: </Function>
+lex: <EnumType Name="accountcategorycode" IsFlags="false">
+lex: <Member Name="Preferred" Value="1"/>
+lex: <Member Name="Standard" Value="2"/>
+lex: </EnumType>
+lex: <Association Name="contact_customer_accounts">
+lex: <End Role="contact" Type="mscrm.contact" Multiplicity="1"/>
+lex: <End Role="account" Type="mscrm.account" Multiplicity="*"/>
+lex: <ReferentialConstraint>
+lex: <Principal Role="contact"><PropertyRef Name="contactid"/></Principal>
+lex: <Dependent Role="account"><PropertyRef Name="primarycontactid"/></Dependent>
+lex: </ReferentialConstraint>
+lex: </Association>
+lex: <entities><entity><name>account</name><physicalname>Account</physicalname>
+lex: <attributes><attribute><logicalname>name</logicalname><attributetype>String</attributetype></attribute></attributes>
+lex: <relationships><relationship><schemaname>contact_customer_accounts</schemaname></relationship></relationships>
+lex: <forms><form><formxml><![CDATA[<form><tabs><tab name="general"]]></formxml></form></forms>
+lex: <views><view><fetchxml><![CDATA[<fetch><entity name="account"]]></fetchxml></view></views>
+lex: <workflows><workflow><xrm><![CDATA[ActivityPointer]]></xrm></workflow></workflows>
+lex: <connectionreferences><connectionreference><connectionreferencelogicalname>new_Sql</connectionreferencelogicalname></connectionreference></connectionreferences>
+lex: <environmentvariables><environmentvariable><schemaname>new_Endpoint</schemaname></environmentvariable></environmentvariables>
+lex: <!-- a comment -->
+lex: <?pi target?>
+lex: <customization><entitysetname>accounts</entitysetname></customization>
+
+# Whole example corpus as a lex case (raw content).
+lexfile: Examples.txt
