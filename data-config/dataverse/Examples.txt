@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:DataServices>
+    <Schema Namespace="Microsoft.Dynamics.CRM" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="account" BaseType="mscrm:accountbase">
+        <Key><PropertyRef Name="accountid"/></Key>
+        <Property Name="accountid" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" MaxLength="160" Unicode="true"/>
+        <Property Name="revenue" Type="Edm.Decimal" Precision="38" Scale="2"/>
+        <Property Name="createdon" Type="Edm.DateTimeOffset"/>
+        <NavigationProperty Name="primarycontactid" Type="mscrm.contact" Partner="contact_customer_accounts"/>
+        <NavigationProperty Name="account_master_account" Type="mscrm.account" Partner="account_master_account"/>
+        <Annotation Term="Org.OData.Core.V1.Description" String="An account is a company or contact"/>
+      </EntityType>
+      <EntityType Name="contact" BaseType="mscrm:contactbase">
+        <Key><PropertyRef Name="contactid"/></Key>
+        <Property Name="contactid" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="fullname" Type="Edm.String" MaxLength="160"/>
+        <Property Name="emailaddress1" Type="Edm.String" MaxLength="100"/>
+      </EntityType>
+      <ComplexType Name="FullAddress">
+        <Property Name="street" Type="Edm.String"/>
+        <Property Name="city" Type="Edm.String"/>
+        <Property Name="postalcode" Type="Edm.String"/>
+      </ComplexType>
+      <EnumType Name="accountcategorycode" IsFlags="false">
+        <Member Name="PreferredCustomer" Value="1"/>
+        <Member Name="Standard" Value="2"/>
+      </EnumType>
+      <Action Name="WinOpportunity" IsBound="true">
+        <Parameter Name="bindingParameter" Type="mscrm.opportunity"/>
+        <Parameter Name="Status" Type="Edm.Int32"/>
+      </Action>
+      <Function Name="GetRevenue" IsBound="true">
+        <Parameter Name="bindingParameter" Type="mscrm.account"/>
+        <ReturnType Type="Edm.Decimal"/>
+      </Function>
+      <Association Name="contact_customer_accounts">
+        <End Role="contact" Type="mscrm.contact" Multiplicity="1"/>
+        <End Role="account" Type="mscrm.account" Multiplicity="*"/>
+        <ReferentialConstraint>
+          <Principal Role="contact"><PropertyRef Name="contactid"/></Principal>
+          <Dependent Role="account"><PropertyRef Name="primarycontactid"/></Dependent>
+        </ReferentialConstraint>
+      </Association>
+      <EntityContainer Name="DefaultContainer">
+        <EntitySet Name="accounts" EntityType="mscrm.account"/>
+        <EntitySet Name="contacts" EntityType="mscrm.contact"/>
+        <AssociationSet Name="contact_customer_accounts" Association="mscrm.contact_customer_accounts"/>
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
